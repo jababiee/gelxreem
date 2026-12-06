@@ -1,4 +1,4 @@
-const BOOKING_EMAIL = "YOUR_EMAIL_HERE@example.com"; // <-- PLACEHOLDER: put Reem's email here
+const BOOKING_EMAIL = "reemkba@vt.edu";
 
 (function () {
   const form = document.getElementById("booking");
@@ -19,6 +19,28 @@ const BOOKING_EMAIL = "YOUR_EMAIL_HERE@example.com"; // <-- PLACEHOLDER: put Ree
     const addons = [...form.querySelectorAll('[name="addon"]:checked')].map(a => a.value);
     const estimate = document.getElementById("estimate");
 
+    // One-click "Add to Outlook calendar" link, included in the email Reem receives.
+    const dateVal = form.querySelector('[name="date"]').value;
+    const timeVal = form.querySelector('[name="time"]').value;
+    const startHour = { Morning: 10, Afternoon: 14, Evening: 18 }[timeVal] || 12;
+    let calendarLink = "No date chosen";
+    if (dateVal) {
+      const pad = n => String(n).padStart(2, "0");
+      const [y, m, d] = dateVal.split("-").map(Number);
+      const start = y + "-" + pad(m) + "-" + pad(d) + "T" + pad(startHour) + ":00:00";
+      const end = y + "-" + pad(m) + "-" + pad(d) + "T" + pad(startHour + 3) + ":00:00";
+      calendarLink = "https://outlook.office.com/calendar/0/deeplink/compose?" + new URLSearchParams({
+        path: "/calendar/action/compose",
+        rru: "addevent",
+        subject: "Nails: " + name + " (" + checked("length") + " " + checked("shape") + ")",
+        startdt: start,
+        enddt: end,
+        body: "Add-ons: " + (addons.length ? addons.join(", ") : "None") +
+              "\nTime of day: " + (timeVal || "No preference") +
+              "\nDesign: " + (form.querySelector('[name="details"]').value.trim() || "—")
+      }).toString();
+    }
+
     const data = {
       _subject: "New booking request from " + name,
       _template: "table",
@@ -27,8 +49,9 @@ const BOOKING_EMAIL = "YOUR_EMAIL_HERE@example.com"; // <-- PLACEHOLDER: put Ree
       "Length": checked("length"),
       "Shape": checked("shape"),
       "Add-ons": addons.length ? addons.join(", ") : "None",
-      "Preferred date": form.querySelector('[name="date"]').value || "No preference",
-      "Time of day": form.querySelector('[name="time"]').value || "No preference",
+      "Preferred date": dateVal || "No preference",
+      "Time of day": timeVal || "No preference",
+      "Add to Outlook calendar": calendarLink,
       "Design details": form.querySelector('[name="details"]').value.trim() || "—",
       "Estimate from site": estimate ? estimate.textContent : "",
       "Submitted": new Date().toLocaleString()
