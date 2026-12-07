@@ -1,54 +1,95 @@
 // ===== Email booking notification =====
-// When a client submits the booking form, this sends Reem an email with the
-// request details. It runs alongside the existing Instagram flow in script.js
-// and does not change it.
+// When a client submits the booking form, this emails Reem the request details
+// plus an "Add to Outlook calendar" link with the appointment pre-filled.
+// It runs alongside the existing flow in script.js and does not change it.
 //
 // Uses FormSubmit (https://formsubmit.co) — free, no account or server needed.
-// SETUP: replace the placeholder below with Reem's email address.
-// The FIRST time the form is submitted, FormSubmit emails that address an
+// The FIRST time the form is submitted, FormSubmit emails BOOKING_EMAIL an
 // "Activate Form" link. Click it once, and every request after that is delivered.
 
-const BOOKING_EMAIL = "YOUR_EMAIL_HERE@example.com"; // <-- PLACEHOLDER: put Reem's email here
+const BOOKING_EMAIL = "gelxreem@gmail.com";
+
+// Calendar settings (easy to edit)
+const APPOINTMENT_HOURS = 2;                 // length of the calendar event
+const TIME_OF_DAY_START = {                  // start hour used for each "Time of day" choice
+  "Morning": 10,
+  "Afternoon": 13,
+  "Evening": 17
+};
+const LOCATION = "Blacksburg, VA";
 
 (function () {
   const form = document.getElementById("booking");
   if (!form) return;
 
   const checked = name => (form.querySelector('[name="' + name + '"]:checked') || {}).value || "";
+  const field = name => form.querySelector('[name="' + name + '"]').value.trim();
+
+  // Builds an Outlook "new event" link with the appointment info filled in
+  function outlookLink(title, details, date, timeOfDay) {
+    const params = new URLSearchParams({
+      path: "/calendar/action/compose",
+      rru: "addevent",
+      subject: title,
+      body: details,
+      location: LOCATION
+    });
+    if (date) {
+      const [y, m, d] = date.split("-").map(Number);
+      const hour = TIME_OF_DAY_START[timeOfDay];
+      if (hour !== undefined) {
+        const start = new Date(y, m - 1, d, hour);
+        const end = new Date(y, m - 1, d, hour + APPOINTMENT_HOURS);
+        params.set("startdt", start.toISOString());
+        params.set("enddt", end.toISOString());
+      } else {
+        // No time of day picked: all-day placeholder on that date
+        params.set("startdt", date);
+        params.set("enddt", date);
+        params.set("allday", "true");
+      }
+    }
+    return "https://outlook.live.com/calendar/0/deeplink/compose?" + params.toString();
+  }
 
   form.addEventListener("submit", () => {
-    const name = form.querySelector('[name="name"]').value.trim();
+    const name = field("name");
     // Same required fields as script.js — don't email incomplete requests
     if (!name || !checked("length") || !checked("shape")) return;
 
-    if (BOOKING_EMAIL.includes("YOUR_EMAIL_HERE")) {
-      console.warn("email-booking.js: set BOOKING_EMAIL to send booking emails.");
-      return;
-    }
-
     const addons = [...form.querySelectorAll('[name="addon"]:checked')].map(a => a.value);
     const estimate = document.getElementById("estimate");
+    const date = field("date");
+    const time = field("time");
 
-    const data = {
-      _subject: "New booking request from " + name,
-      _template: "table",
-      _captcha: "false",
+    const info = {
       "Name": name,
       "Length": checked("length"),
       "Shape": checked("shape"),
       "Add-ons": addons.length ? addons.join(", ") : "None",
-      "Preferred date": form.querySelector('[name="date"]').value || "No preference",
-      "Time of day": form.querySelector('[name="time"]').value || "No preference",
-      "Design details": form.querySelector('[name="details"]').value.trim() || "—",
-      "Estimate from site": estimate ? estimate.textContent : "",
-      "Submitted": new Date().toLocaleString()
+      "Preferred date": date || "No preference",
+      "Time of day": time || "No preference",
+      "Design details": field("details") || "—",
+      "Estimate from site": estimate ? estimate.textContent : ""
     };
+
+    const title = "Nails: " + name + " (" + info.Length + " " + info.Shape + ")";
+    const details = Object.entries(info).map(([k, v]) => k + ": " + v).join("\n");
+
+    const data = Object.assign({
+      _subject: "New booking request from " + name,
+      _template: "table",
+      _captcha: "false"
+    }, info, {
+      "Add to Outlook calendar": outlookLink(title, details, date, time),
+      "Submitted": new Date().toLocaleString()
+    });
 
     fetch("https://formsubmit.co/ajax/" + encodeURIComponent(BOOKING_EMAIL), {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(data),
-      keepalive: true // keeps sending even if the Instagram tab takes focus
+      keepalive: true // keeps sending even if another tab takes focus
     })
       .then(r => r.json())
       .then(res => console.log("Booking email:", res))
