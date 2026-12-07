@@ -88,7 +88,7 @@
   <div class="wrap book">
     <div class="book-aside">
       <h2 class="section-title">Book a set</h2>
-      <p class="section-sub">Pick your length and shape, then describe the design. Sending opens Instagram with your request ready to paste.</p>
+      <p class="section-sub">Pick your length and shape, then describe the design. Add inspo pictures if you have them, and your request goes straight to Reem.</p>
       <img src="images/nude-swirl-almond-2.jpg" alt="Almond nails with cream French tips, brown outlines, and gold beads">
     </div>
 
@@ -120,7 +120,10 @@
         <p class="hint">Colors, French tips, swirls, charms, chrome, a set you saw in the gallery — anything helps.</p>
         <label class="field" for="details" style="position:absolute;left:-9999px">Design details</label>
         <textarea id="details" name="details" placeholder="e.g. nude base with brown and cream swirls, gold beads on 4 nails, like the almond set in the gallery"></textarea>
-        <p class="hint" style="margin-top:8px">Have inspo pics? Attach them in the Instagram DM.</p>
+        <label class="field" style="margin-top:14px">Inspo pictures <span style="color:var(--cocoa-soft);font-size:.88rem">(optional, up to 3)</span>
+          <input type="file" id="photos" name="photos" accept="image/*" multiple style="display:block;width:100%;margin-top:6px;font:inherit;font-size:.95rem;background:var(--porcelain);border:1px dashed var(--champagne);border-radius:12px;padding:12px 14px">
+        </label>
+        <p class="hint" id="photo-list" style="margin-top:0"></p>
       </fieldset>
 
       <fieldset>
