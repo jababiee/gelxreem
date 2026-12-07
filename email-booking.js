@@ -1,7 +1,13 @@
-// ===== Email booking notification =====
-// When a client submits the booking form, this emails Reem the request details
-// plus an "Add to Outlook calendar" link with the appointment pre-filled.
-// It runs alongside the existing flow in script.js and does not change it.
+// ===== Email booking =====
+// When a client clicks "Book your appointment", this emails Reem the request
+// details plus an "Add to Outlook calendar" link with the appointment pre-filled.
+// The client stays on the page and sees a confirmation message — nothing opens
+// or redirects.
+//
+// NOTE: script.js has an older submit handler that copies the request and opens
+// Instagram. This file stops that handler from running (see "Take over the
+// submit" below) so script.js itself doesn't have to be edited. The price
+// estimate and everything else in script.js still work as before.
 //
 // Uses FormSubmit (https://formsubmit.co) — free, no account or server needed.
 // The FIRST time the form is submitted, FormSubmit emails BOOKING_EMAIL an
@@ -22,8 +28,16 @@ const LOCATION = "Blacksburg, VA";
   const form = document.getElementById("booking");
   if (!form) return;
 
+  const toast = document.getElementById("toast");
+  const button = form.querySelector('button[type="submit"]');
   const checked = name => (form.querySelector('[name="' + name + '"]:checked') || {}).value || "";
   const field = name => form.querySelector('[name="' + name + '"]').value.trim();
+
+  function showMessage(text, isError) {
+    if (!toast) return;
+    toast.className = "toast show" + (isError ? " err" : "");
+    toast.textContent = text;
+  }
 
   // Builds an Outlook "new event" link with the appointment info filled in
   function outlookLink(title, details, date, timeOfDay) {
@@ -52,10 +66,18 @@ const LOCATION = "Blacksburg, VA";
     return "https://outlook.live.com/calendar/0/deeplink/compose?" + params.toString();
   }
 
-  form.addEventListener("submit", () => {
+  // Take over the submit: this runs before script.js's handler and stops it,
+  // so Instagram never opens.
+  document.addEventListener("submit", async e => {
+    if (e.target !== form) return;
+    e.preventDefault();
+    e.stopPropagation();
+
     const name = field("name");
-    // Same required fields as script.js — don't email incomplete requests
-    if (!name || !checked("length") || !checked("shape")) return;
+    if (!name || !checked("length") || !checked("shape")) {
+      showMessage("Add your name, a length, and a shape so Reem can plan your set.", true);
+      return;
+    }
 
     const addons = [...form.querySelectorAll('[name="addon"]:checked')].map(a => a.value);
     const estimate = document.getElementById("estimate");
@@ -85,14 +107,27 @@ const LOCATION = "Blacksburg, VA";
       "Submitted": new Date().toLocaleString()
     });
 
-    fetch("https://formsubmit.co/ajax/" + encodeURIComponent(BOOKING_EMAIL), {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(data),
-      keepalive: true // keeps sending even if another tab takes focus
-    })
-      .then(r => r.json())
-      .then(res => console.log("Booking email:", res))
-      .catch(err => console.error("Booking email failed:", err));
-  });
+    const buttonText = button ? button.textContent : "";
+    if (button) { button.disabled = true; button.textContent = "Sending…"; }
+    showMessage("Sending your request…");
+
+    try {
+      const res = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(BOOKING_EMAIL), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || String(result.success) !== "true") throw new Error(result.message || res.status);
+
+      form.reset();
+      form.dispatchEvent(new Event("change")); // resets the price estimate
+      showMessage("Thanks " + name + "! Your request was sent to Reem. She'll reach out to confirm your appointment.");
+    } catch (err) {
+      console.error("Booking email failed:", err);
+      showMessage("Sorry, your request didn't go through. Please try again, or DM @gelxreem on Instagram.", true);
+    } finally {
+      if (button) { button.disabled = false; button.textContent = buttonText; }
+    }
+  }, true);
 })();
