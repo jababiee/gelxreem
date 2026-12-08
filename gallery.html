@@ -6,18 +6,74 @@
 <meta name="description" content="Recent Gel X sets by GelXReem in Blacksburg, VA.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <link rel="icon" href="images/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
 <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;350;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="styles.css">
+
+<style>
+/* Vertical nail gallery */
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin-top: 30px;
+}
+
+.gallery-grid figure {
+  margin: 0;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f8f3ef;
+}
+
+.gallery-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.3s ease;
+}
+
+.gallery-grid figure:hover img {
+  transform: scale(1.03);
+}
+
+/* Tablet */
+@media (max-width: 800px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 20px;
+  }
+}
+</style>
 </head>
 
 <body>
+
 <header class="site-header">
   <nav class="nav" aria-label="Main">
     <a class="wordmark" href="index.html">GelXReem</a>
-    <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+
+    <button class="menu-btn" aria-expanded="false" aria-controls="menu">
+      Menu
+    </button>
+
     <ul id="menu">
       <li><a href="index.html#pricing">Pricing</a></li>
       <li><a href="index.html#policies">Policies</a></li>
@@ -31,78 +87,134 @@
 <main>
 <section>
   <div class="wrap">
+
     <h1 class="section-title">Gallery</h1>
-    <p class="section-sub">Explore some of Reem's recent nail sets.</p>
 
-    <div class="reel">
-      <div class="track" tabindex="0" aria-label="Nail gallery photos">
+    <p class="section-sub">
+      Explore Reem's recent nail sets.
+    </p>
 
-        <!-- Original gallery photos -->
-        <figure><img src="images/nude-swirl-almond-1.jpg" alt="Almond set with brown and cream swirl lines and gold beads, both hands" loading="lazy"></figure>
+    <div class="gallery-grid">
 
-        <figure><img src="images/nude-swirl-almond-2.jpg" alt="Almond swirl nail set shown with hands crossed" loading="lazy"></figure>
+      <!-- ORIGINAL GALLERY PHOTOS -->
 
-        <figure><img src="images/wine-leopard-almond.jpg" alt="Short almond set with wine French tips, leopard print, red flowers, and gold charms" loading="lazy"></figure>
+      <figure>
+        <img src="images/nude-swirl-almond-1.jpg" alt="Nude swirl almond nail set" loading="lazy">
+      </figure>
 
-        <figure><img src="images/cocoa-marble-square.jpg" alt="Long square set with cocoa marble, cream florals, and gold star charms" loading="lazy"></figure>
+      <figure>
+        <img src="images/nude-swirl-almond-2.jpg" alt="Nude swirl almond nail set, second view" loading="lazy">
+      </figure>
 
-        <!-- New gallery photos -->
-        <figure><img src="images/Screenshot 2026-12-07 at 6.49.23 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.49.49 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.50.04 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.50.17 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.50.27 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.50.40 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.51.03 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.51.28 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.51.41 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.51.51 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.52.03 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.52.18 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.52.31 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.52.40 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.52.54 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.53.09 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.53.23 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.53.34 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.53.54 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.54.03 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.54.13 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.54.25 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.54.34 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.54.43 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.54.55 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.55.26 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.55.37 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.55.46 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.55.58 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.56.07 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.56.18 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.56.28 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.56.39 PM.png" alt="Gel X nail set" loading="lazy"></figure>
-        <figure><img src="images/Screenshot 2026-12-07 at 6.56.55 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+      <figure>
+        <img src="images/wine-leopard-almond.jpg" alt="Wine leopard almond nail set" loading="lazy">
+      </figure>
 
-      </div>
+      <figure>
+        <img src="images/cocoa-marble-square.jpg" alt="Cocoa marble square nail set" loading="lazy">
+      </figure>
+
+      <!-- ADDITIONAL NAIL PHOTOS -->
+
+      <figure><img src="images/IMG_4945.JPG" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.49.23 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.49.49 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.50.04 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.50.17 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.50.27 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.50.40 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.51.03 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.51.28 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.51.41 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.51.51 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.52.03 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.52.18 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.52.31 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.52.40 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.52.54 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.53.09 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.53.23 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.53.34 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.53.54 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.54.03 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.54.13 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.54.25 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.54.34 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.54.43 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.54.55 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.55.26 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.55.37 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.55.46 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.55.58 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.56.07 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.56.18 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.56.28 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.56.39 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.56.55 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
+      <figure><img src="images/Screenshot 2026-12-07 at 6.57.25 PM.png" alt="Gel X nail set" loading="lazy"></figure>
+
     </div>
 
-    <p class="section-sub" style="margin-top:10px">
+    <p class="section-sub" style="margin-top:30px">
       See something you like?
       <a href="index.html#book">Book a set</a>
       and mention it in your design details.
     </p>
+
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wordmark">GelXReem</div>
+
   <p>Gel X &amp; gel nails by Reem · Virginia Tech / Blacksburg, VA</p>
-  <p>Book by DM on Instagram
-    <a href="https://instagram.com/gelxreem" target="_blank" rel="noopener">@gelxreem</a>
+
+  <p>
+    Book by DM on Instagram
+    <a href="https://instagram.com/gelxreem"
+       target="_blank" rel="noopener">@gelxreem</a>
   </p>
+
   <p>© <span data-year></span> GelXReem</p>
 </footer>
 
 <script src="script.js"></script>
+
 </body>
 </html>
