@@ -112,7 +112,7 @@ legend{font-family:var(--serif);font-size:1.35rem;font-weight:600;color:var(--co
 .shape-ico path{fill:currentColor;opacity:.75}
 .pill.shape span{text-align:center;min-width:86px}
 label.field{display:block;margin-bottom:14px;font-size:.95rem;color:var(--cocoa)}
-input[type=text],input[type=date],textarea,select{display:block;width:100%;margin-top:6px;font:inherit;font-size:1rem;color:var(--ink);background:var(--porcelain);border:1px solid var(--champagne);border-radius:12px;padding:12px 14px}
+input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{display:block;width:100%;margin-top:6px;font:inherit;font-size:1rem;color:var(--ink);background:var(--porcelain);border:1px solid var(--champagne);border-radius:12px;padding:12px 14px}
 textarea{min-height:130px;resize:vertical}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:520px){.row2{grid-template-columns:1fr}form{padding:22px}}
@@ -122,6 +122,27 @@ textarea{min-height:130px;resize:vertical}
 .toast{margin-top:14px;padding:14px 16px;border-radius:12px;background:#EEF4EA;color:#2F4A28;display:none}
 .toast.show{display:block}
 .toast.err{background:#F9E3E3;color:#7A1E1E}
+label.field small{color:var(--cocoa-soft);font-size:.82rem}
+
+/* Inspo uploads */
+.upload{position:relative;display:block;border:1.5px dashed var(--champagne);border-radius:16px;background:var(--porcelain);padding:22px;text-align:center;color:var(--cocoa-soft);cursor:pointer;transition:border-color .15s,background .15s}
+.upload:hover,.upload:focus-within{border-color:var(--cocoa);background:var(--blush)}
+.upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.upload b{color:var(--wine);font-weight:500}
+.file-list{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.file-list:empty{display:none}
+.file-list li{display:flex;align-items:center;gap:10px;background:var(--porcelain);border:1px solid var(--champagne);border-radius:12px;padding:8px;font-size:.85rem;min-width:0}
+.file-list img,.file-ico{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
+.file-ico{display:grid;place-items:center;background:var(--blush);color:var(--cocoa);font-size:.7rem;font-weight:500}
+.file-list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-list small{display:block;color:var(--cocoa-soft)}
+
+/* Policy checkbox + calendar buttons */
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;color:var(--cocoa);margin:0 0 16px}
+.check input{margin-top:5px;accent-color:var(--cocoa)}
+.cal-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn.small{padding:9px 16px;font-size:.9rem}
+.btn:disabled{opacity:.6;cursor:wait}
 
 /* Sideways gallery rows */
 .reel{margin-bottom:46px}
