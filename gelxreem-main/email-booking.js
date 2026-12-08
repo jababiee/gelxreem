@@ -52,7 +52,7 @@ const BOOKING_EMAIL = "reemkba@vt.edu";
       "Preferred date": dateVal || "No preference",
       "Time of day": timeVal || "No preference",
       "Add to Outlook calendar": calendarLink,
-      "Design details": form.querySelector('[name="details"]').value.trim() || "—",
+      "Design details (starting at +$5)": form.querySelector('[name="details"]').value.trim() || "—",
       "Estimate from site": estimate ? estimate.textContent : "",
       "Submitted": new Date().toLocaleString()
     };
