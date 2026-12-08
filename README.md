@@ -42,7 +42,7 @@ The booking form (`booking.js`) collects the client's details, nail choices, pre
 
 The client also sees "Add to Google Calendar" and "Download invite" buttons after submitting. If the backend URL isn't set yet, the form falls back to emailing through [FormSubmit](https://formsubmit.co).
 
-Each booking email has **Confirm booking** and **Decline** buttons. Confirm turns the event green, removes "REQUEST:" from the title, and emails the client a confirmation. Decline removes the event and emails the client that the time doesn't work. Both ask "Are you sure?" first. (Google Calendar never shows Reem a Yes/No RSVP on these events because she is the organizer, so the buttons are how she accepts.)
+Each booking email has **Confirm booking** and **Decline** buttons. Confirm turns the event green, removes "REQUEST:" from the title, and emails the client a confirmation. Decline removes the event and emails the client that the time doesn't work. Both open a page on the website (`booking-action.html`) that asks "Are you sure?" first. That page talks to the backend in the background, so it works even when the browser is signed in to several Google accounts (opening the Apps Script link directly fails with "Sorry, unable to open the file at this time" in that case). (Google Calendar never shows Reem a Yes/No RSVP on these events because she is the organizer, so the buttons are how she accepts.)
 
 Settings Reem can change (appointment length, start time for Morning/Afternoon/Evening, upload limits) are at the top of `booking.js`; backend settings (notify email, Drive folder, whether to invite the client) are at the top of `apps-script/Code.gs`.
 
