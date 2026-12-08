@@ -14,7 +14,7 @@
 // Paste the Google Apps Script web app URL here (see README "Booking backend setup").
 // When it's set, bookings go straight onto Reem's Google Calendar and inspo files
 // are saved to her Drive and emailed to her. When it's empty, FormSubmit is used.
-const BOOKING_ENDPOINT = "";
+const BOOKING_ENDPOINT = "https://script.google.com/macros/s/AKfycbzbrVriIu6DzY235RPB-8VY3g31ZTUXcijCXOWuk_yOz5u2a0ktqZKr3hdnAnyhUQ8/exec";
 const BOOKING_EMAIL = "gelxreem@gmail.com";   // where requests + invites are sent
 const BUSINESS_NAME = "GelXReem";
 const LOCATION = "Blacksburg, VA";
