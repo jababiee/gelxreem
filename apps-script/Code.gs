@@ -18,10 +18,90 @@ const INSPO_FOLDER_NAME = "GelXReem Inspo";    // Drive folder for inspo files
 const LOCATION = "Blacksburg, VA";
 const INVITE_CLIENT = true;                    // send the client a Google Calendar invite
 const PENDING_COLOR = CalendarApp.EventColor.YELLOW;
+const CONFIRMED_COLOR = CalendarApp.EventColor.GREEN;
 
 /** Visiting the web app URL in a browser shows this, so you can tell it's live. */
-function doGet() {
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.action === "confirm" || p.action === "decline") return answerBooking(p);
   return ContentService.createTextOutput("GelXReem booking backend is running.");
+}
+
+// ===== Confirm / Decline buttons in Reem's booking email =====
+// Each button opens a page that asks "Confirm this booking?" first, so a link
+// scanner opening the email can't confirm or decline anything by itself.
+// Links are signed, so nobody can guess a working link for someone else's event.
+
+function answerBooking(p) {
+  const id = String(p.id || "");
+  if (!id || sign(p.action + "|" + id) !== p.sig) return page("This link isn't valid.", "");
+  const event = CalendarApp.getEventById(id);
+  if (!event) return page("This booking is no longer on the calendar.", "It may have been declined or deleted already.");
+
+  const title = event.getTitle();
+  const pending = title.indexOf("REQUEST: ") === 0;
+  const name = event.getTag("clientName") || "the client";
+  const when = Utilities.formatDate(event.getStartTime(), Session.getScriptTimeZone(), "EEEE, MMMM d 'at' h:mm a");
+
+  if (!pending) return page("This booking was already confirmed.", esc(name) + " · " + esc(when));
+
+  // Step 1: ask first
+  if (p.go !== "1") {
+    const yes = actionUrl(p.action, id) + "&go=1";
+    const verb = p.action === "confirm" ? "Confirm" : "Decline";
+    return page(verb + " this booking?",
+      esc(name) + " · " + esc(when) + "<br><br>" +
+      (p.action === "confirm"
+        ? "The event turns green, \"REQUEST:\" is removed from the title, and " + esc(name) + " gets a confirmation email."
+        : "The event is removed from your calendar and " + esc(name) + " gets an email saying this time doesn't work.") +
+      "<br><br><a href='" + yes + "' target='_top' style='" + BTN + (p.action === "confirm" ? GREEN : RED) + "'>Yes, " + verb.toLowerCase() + "</a>");
+  }
+
+  // Step 2: do it
+  const clientEmail = event.getTag("clientEmail");
+  if (p.action === "confirm") {
+    event.setTitle(title.replace(/^REQUEST: /, ""));
+    event.setColor(CONFIRMED_COLOR);
+    if (clientEmail) MailApp.sendEmail({
+      to: clientEmail, replyTo: NOTIFY_EMAIL, name: "GelXReem",
+      subject: "Your GelXReem appointment is confirmed · " + when,
+      htmlBody: "<p>Hi " + esc(name) + ",</p><p>Reem confirmed your nail appointment on <b>" + esc(when) + "</b> in " + esc(LOCATION) +
+        ". It's updated on your calendar.</p><p>Reply to this email with any questions. See you soon!</p><p>Reem · GelXReem</p>"
+    });
+    return page("Booking confirmed.", esc(name) + " · " + esc(when) + (clientEmail ? "<br>A confirmation email was sent to " + esc(clientEmail) + "." : ""));
+  }
+
+  event.deleteEvent();
+  if (clientEmail) MailApp.sendEmail({
+    to: clientEmail, replyTo: NOTIFY_EMAIL, name: "GelXReem",
+    subject: "About your GelXReem request for " + when,
+    htmlBody: "<p>Hi " + esc(name) + ",</p><p>Thanks for your request! Unfortunately Reem can't take the appointment on <b>" + esc(when) +
+      "</b>. Please reply to this email or book another time on the website.</p><p>Reem · GelXReem</p>"
+  });
+  return page("Booking declined.", esc(name) + " · " + esc(when) + (clientEmail ? "<br>" + esc(clientEmail) + " was emailed that this time doesn't work." : ""));
+}
+
+const BTN = "display:inline-block;padding:10px 20px;border-radius:999px;color:#fff;text-decoration:none;font-family:sans-serif;font-weight:600;";
+const GREEN = "background:#2f7a4a;";
+const RED = "background:#9b2d2d;";
+
+function actionUrl(action, id) {
+  return ScriptApp.getService().getUrl() + "?action=" + action + "&id=" + encodeURIComponent(id) +
+    "&sig=" + encodeURIComponent(sign(action + "|" + id));
+}
+
+function sign(text) {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty("LINK_SECRET");
+  if (!secret) { secret = Utilities.getUuid() + Utilities.getUuid(); props.setProperty("LINK_SECRET", secret); }
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(text, secret)).replace(/=+$/, "");
+}
+
+function page(heading, body) {
+  return HtmlService.createHtmlOutput(
+    "<div style='font-family:sans-serif;max-width:480px;margin:48px auto;padding:0 16px;color:#3e2420'>" +
+    "<h2 style='font-weight:600'>" + heading + "</h2><p style='line-height:1.5'>" + body + "</p></div>"
+  ).setTitle("GelXReem booking");
 }
 
 /** Called by the website's booking form. */
@@ -69,6 +149,10 @@ function doPost(e) {
     event.setColor(PENDING_COLOR);
     event.addPopupReminder(24 * 60);
     event.addPopupReminder(60);
+    event.setTag("clientEmail", b.email);
+    event.setTag("clientName", b.name);
+    const confirmUrl = actionUrl("confirm", event.getId());
+    const declineUrl = actionUrl("decline", event.getId());
     const eventLink = "https://www.google.com/calendar/event?eid=" +
       Utilities.base64Encode(event.getId().split("@")[0] + " " + CalendarApp.getDefaultCalendar().getId()).replace(/=+$/, "");
 
@@ -78,11 +162,13 @@ function doPost(e) {
       esc(v).replace(/\n/g, "<br>") + "</td></tr>").join("");
     const html =
       "<p>New booking request from <b>" + esc(b.name) + "</b>. It's on your Google Calendar in yellow (pending).</p>" +
+      "<p><a href='" + confirmUrl + "' style='" + BTN + GREEN + "'>Confirm booking</a> &nbsp; " +
+      "<a href='" + declineUrl + "' style='" + BTN + RED + "'>Decline</a></p>" +
       "<p><a href='" + eventLink + "'>Open it in Google Calendar</a></p>" +
       "<table style='border-collapse:collapse;font-family:sans-serif;font-size:14px'>" + rows + "</table>" +
       (fileLinks.length ? "<p>Inspo files are attached and saved in Drive → " + esc(INSPO_FOLDER_NAME) + ".</p>" : "") +
-      "<p style='color:#7a5a4f'>Reply to this email to reach the client. When you confirm, change the event color " +
-      "and remove \"REQUEST:\" from the title.</p>";
+      "<p style='color:#7a5a4f'>Reply to this email to reach the client. Confirm turns the event green and emails the client; " +
+      "Decline removes the event and lets the client know.</p>";
 
     MailApp.sendEmail({
       to: NOTIFY_EMAIL,

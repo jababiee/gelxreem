@@ -42,7 +42,7 @@ The booking form (`booking.js`) collects the client's details, nail choices, pre
 
 The client also sees "Add to Google Calendar" and "Download invite" buttons after submitting. If the backend URL isn't set yet, the form falls back to emailing through [FormSubmit](https://formsubmit.co).
 
-When Reem confirms a booking: open the event, remove "REQUEST:" from the title, and change the color.
+Each booking email has **Confirm booking** and **Decline** buttons. Confirm turns the event green, removes "REQUEST:" from the title, and emails the client a confirmation. Decline removes the event and emails the client that the time doesn't work. Both ask "Are you sure?" first. (Google Calendar never shows Reem a Yes/No RSVP on these events because she is the organizer, so the buttons are how she accepts.)
 
 Settings Reem can change (appointment length, start time for Morning/Afternoon/Evening, upload limits) are at the top of `booking.js`; backend settings (notify email, Drive folder, whether to invite the client) are at the top of `apps-script/Code.gs`.
 
@@ -57,7 +57,7 @@ Do this signed in to **gelxreem@gmail.com**, since bookings go to the calendar, 
 5. Click **Deploy** → **New deployment** → gear icon → **Web app**. Set **Execute as: Me** and **Who has access: Anyone**. Click **Deploy** and copy the **Web app URL** (ends in `/exec`).
 6. In this repo, open `booking.js` and paste the URL between the quotes on the `const BOOKING_ENDPOINT = "";` line. Commit. The site updates in a few minutes.
 
-If you change `Code.gs` later, use **Deploy → Manage deployments → Edit → Version: New version → Deploy** so the URL stays the same.
+If you change `Code.gs` later, paste the new code into the Apps Script project, save, then use **Deploy → Manage deployments → pencil (Edit) → Version: New version → Deploy** so the URL stays the same. Bookings made before an update won't have working Confirm/Decline buttons if the buttons were added after them.
 
 ## Capstone Project
 
