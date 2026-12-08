@@ -1,4 +1,4 @@
-const BOOKING_EMAIL = "reemkba@vt.edu";
+const BOOKING_EMAIL = "gelxreem@gmail.com";
 
 (function () {
   const form = document.getElementById("booking");
