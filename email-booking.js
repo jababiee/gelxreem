@@ -128,7 +128,7 @@ const MAX_TOTAL_MB = 8;
       const target = getFrame();
       const post = document.createElement("form");
       post.method = "POST";
-      post.action = "https://formsubmit.co/" + encodeURIComponent(BOOKING_EMAIL);
+      post.action = "https://formsubmit.co/" + BOOKING_EMAIL;
       post.enctype = "multipart/form-data";
       post.target = FRAME_NAME;
       post.style.display = "none";
@@ -158,6 +158,21 @@ const MAX_TOTAL_MB = 8;
       document.body.appendChild(post);
       post.submit();
     });
+  }
+
+  // Without pictures, send in the background so we get FormSubmit's real answer
+  // (for example, if the form still needs to be activated).
+  async function sendEmailNoPhotos(fields) {
+    const res = await fetch("https://formsubmit.co/ajax/" + BOOKING_EMAIL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(fields)
+    });
+    const result = await res.json().catch(() => ({}));
+    console.log("FormSubmit answer:", result);
+    if (!res.ok || String(result.success) !== "true") {
+      throw new Error(result.message || ("FormSubmit returned " + res.status));
+    }
   }
 
   // Take over the submit: this runs before script.js's handler and stops it,
@@ -215,7 +230,11 @@ const MAX_TOTAL_MB = 8;
         return;
       }
 
-      await sendEmail(fields, files);
+      if (files.length) {
+        await sendEmail(fields, files);
+      } else {
+        await sendEmailNoPhotos(fields);
+      }
 
       form.reset();
       form.dispatchEvent(new Event("change")); // resets the price estimate
@@ -223,7 +242,11 @@ const MAX_TOTAL_MB = 8;
       showMessage("Thanks " + name + "! Your request was sent to Reem. She'll reach out to confirm your appointment.");
     } catch (err) {
       console.error("Booking email failed:", err);
-      showMessage("Sorry, your request didn't go through. Please try again, or DM @gelxreem on Instagram.", true);
+      if (/activat/i.test(err.message)) {
+        showMessage("This booking form isn't activated yet. Reem: check " + BOOKING_EMAIL + " (and Spam) for the FormSubmit \"Activate Form\" email and click the button, then try again.", true);
+      } else {
+        showMessage("Sorry, your request didn't go through. Please try again, or DM @gelxreem on Instagram.", true);
+      }
     } finally {
       if (button) { button.disabled = false; button.textContent = buttonText; }
     }
