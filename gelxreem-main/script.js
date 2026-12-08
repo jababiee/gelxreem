@@ -74,7 +74,7 @@ if (form) {
       form.date.value ? "Preferred date: " + form.date.value + (form.time.value ? " (" + form.time.value + ")" : "") : "",
       form.details.value.trim() ? "Design details: " + form.details.value.trim() : "",
       "Estimate from site: " + est.textContent,
-      "I've read the policies and understand the $5 deposit."
+      "I've read the policies and understand the $5 deposit made to reemkba (venmo/cashapp)."
     ].filter(Boolean).join("\n");
 
     let copied = false;
