@@ -11,6 +11,10 @@
 // request after that is delivered.
 
 // ===== Easy-edit settings for Reem =====
+// Paste the Google Apps Script web app URL here (see README "Booking backend setup").
+// When it's set, bookings go straight onto Reem's Google Calendar and inspo files
+// are saved to her Drive and emailed to her. When it's empty, FormSubmit is used.
+const BOOKING_ENDPOINT = "";
 const BOOKING_EMAIL = "gelxreem@gmail.com";   // where requests + invites are sent
 const BUSINESS_NAME = "GelXReem";
 const LOCATION = "Blacksburg, VA";
@@ -198,6 +202,16 @@ const MAX_TOTAL_MB = 10;                       // total upload size (email attac
     });
   }
 
+  // File → {name, type, data(base64)} for the Apps Script backend
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve({ name: file.name, type: file.type || "application/octet-stream", data: String(r.result).split(",")[1] || "" });
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(file);
+    });
+  }
+
   function showToast(html, isErr) {
     toast.className = "toast show" + (isErr ? " err" : "");
     toast.innerHTML = html;
@@ -289,10 +303,26 @@ const MAX_TOTAL_MB = 10;                       // total upload size (email attac
     // frame. The client's page never changes.
     let sent = false;
     try {
-      await postToFormSubmit(data);
-      sent = true;
+      if (BOOKING_ENDPOINT) {
+        const payload = {
+          name, email, length: info.Length, shape: info.Shape, date, time,
+          start: TIME_OF_DAY_START[time], hours: APPOINTMENT_HOURS, prettyDate,
+          title, description: details, info,
+          website: field("website"),
+          files: await Promise.all(files.map(toBase64))
+        };
+        // Sent as text/plain so the browser doesn't need a CORS preflight,
+        // which Apps Script web apps don't answer.
+        const res = await fetch(BOOKING_ENDPOINT, { method: "POST", body: JSON.stringify(payload) });
+        const body = await res.json().catch(() => ({}));
+        sent = res.ok && body.ok === true;
+        if (!sent) console.error("Booking backend:", body);
+      } else {
+        await postToFormSubmit(data);
+        sent = true;
+      }
     } catch (err) {
-      console.error("Booking email failed:", err);
+      console.error("Booking request failed:", err);
     }
     submitBtn.disabled = false;
     submitBtn.textContent = btnText;
@@ -307,7 +337,10 @@ const MAX_TOTAL_MB = 10;                       // total upload size (email attac
     if (sent) {
       showToast(
         "<strong>Request sent!</strong> Reem got your details" + (files.length ? " and " + files.length + " inspo file" + (files.length > 1 ? "s" : "") : "") +
-        ", and a copy with the calendar invite is on its way to " + esc(email) + ". It's tentative until Reem confirms and your $5 deposit is in." +
+        (BOOKING_ENDPOINT
+          ? ", and it's on her calendar. A calendar invite is on its way to "
+          : ", and a copy with the calendar invite is on its way to ") +
+        esc(email) + ". It's tentative until Reem confirms and your $5 deposit is in." +
         calButtons
       );
       form.reset();
