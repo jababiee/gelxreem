@@ -10,7 +10,7 @@ The purpose of this website is to help streamline appointment requests and impro
 - Appointment request functionality
 - Portfolio/gallery of nail designs
 - Business availability information
-- Direct booking through Instagram
+- Online booking with calendar invites and inspo-pic uploads
 
 ## Technology Stack
 
@@ -33,7 +33,15 @@ The website is deployed using GitHub Pages.
 
 ## Booking Process
 
-The booking form collects appointment details, generates a formatted request, copies it to the user's clipboard, and directs the user to Instagram messaging for communication with GelXReem.
+The booking form (`booking.js`) collects the client's details, nail choices, preferred date/time, and inspo files (PNG, JPG, HEIC, PDF, etc.). On submit it:
+
+1. Builds a calendar invite (`.ics`) with everything from the form (tentative until Reem confirms, with reminders 24 hours and 1 hour before).
+2. Emails Reem the request through [FormSubmit](https://formsubmit.co) with the `.ics` invite and the inspo files attached, plus "Add to Google Calendar" and "Add to Outlook" links. The client is CC'd, so they get the same email and invite.
+3. Shows the client "Add to Google Calendar" and "Download invite" buttons.
+
+**One-time setup:** the first time the form is submitted, FormSubmit sends `gelxreem@gmail.com` an "Activate Form" email. Click the link once and every request after that is delivered.
+
+Settings Reem can change (email, appointment length, start time for Morning/Afternoon/Evening, upload limits) are at the top of `booking.js`.
 
 ## Capstone Project
 

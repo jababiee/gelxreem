@@ -46,7 +46,7 @@
 <section id="pricing" class="tint">
   <div class="wrap">
     <h2 class="section-title">Pricing &amp; policies</h2>
-    <p class="section-sub">Price depends on length and how much design you want. Your final total is confirmed in your DMs before the appointment.</p>
+    <p class="section-sub">Price depends on length and how much design you want. Reem confirms your final total before the appointment.</p>
     <div class="two-up">
       <div class="frame">
         <h3>GelXReem</h3>
@@ -56,7 +56,7 @@
           <div class="price-row"><span>Short<small>0–2 magnets</small></span><span class="dots"></span><span class="amt">$30–$40</span></div>
           <div class="price-row"><span>Medium<small>3–5 magnets</small></span><span class="dots"></span><span class="amt">$45–$55</span></div>
           <div class="price-row"><span>Long<small>6–7 magnets</small></span><span class="dots"></span><span class="amt">$60–$65</span></div>
-          <div class="price-row"><span>XL<small>7+ magnets</small></span><span class="dots"></span><span class="amt">DM for quote</span></div>
+          <div class="price-row"><span>XL<small>7+ magnets</small></span><span class="dots"></span><span class="amt">Quote on request</span></div>
         </div>
         <div class="price-group">
           <h5>Other services</h5>
@@ -65,7 +65,7 @@
           <div class="price-row"><span>Gel soak off</span><span class="dots"></span><span class="amt">$10</span></div>
           <div class="price-row"><span>Henna (per hand)</span><span class="dots"></span><span class="amt">$10+</span></div>
         </div>
-        <p class="fineprint">DM for extra design questions and pricing.</p>
+        <p class="fineprint">Questions about extra designs or pricing? Add them to your booking request.</p>
       </div>
 
       <div class="frame" id="policies">
@@ -88,18 +88,18 @@
   <div class="wrap book">
     <div class="book-aside">
       <h2 class="section-title">Book a set</h2>
-      <p class="section-sub">Pick your length and shape, then describe the design. Add inspo pictures if you have them, and your request goes straight to Reem.</p>
+      <p class="section-sub">Pick your length and shape, describe the design, and upload any inspo pics. Reem gets your request with a calendar invite, and you get a copy to add to your calendar.</p>
       <img src="images/nude-swirl-almond-2.jpg" alt="Almond nails with cream French tips, brown outlines, and gold beads">
     </div>
 
-    <form id="booking" novalidate>
+    <form id="booking" novalidate enctype="multipart/form-data">
       <fieldset>
         <legend>Length</legend>
         <div class="pills">
           <label class="pill"><input type="radio" name="length" value="Short" data-low="30" data-high="40"><span>Short<small>$30–$40</small></span></label>
           <label class="pill"><input type="radio" name="length" value="Medium" data-low="45" data-high="55"><span>Medium<small>$45–$55</small></span></label>
           <label class="pill"><input type="radio" name="length" value="Long" data-low="60" data-high="65"><span>Long<small>$60–$65</small></span></label>
-          <label class="pill"><input type="radio" name="length" value="XL"><span>XL<small>DM for quote</small></span></label>
+          <label class="pill"><input type="radio" name="length" value="XL"><span>XL<small>Quote on request</small></span></label>
         </div>
       </fieldset>
 
@@ -120,10 +120,16 @@
         <p class="hint">Colors, French tips, swirls, charms, chrome, a set you saw in the gallery — anything helps.</p>
         <label class="field" for="details" style="position:absolute;left:-9999px">Design details</label>
         <textarea id="details" name="details" placeholder="e.g. nude base with brown and cream swirls, gold beads on 4 nails, like the almond set in the gallery"></textarea>
-        <label class="field" style="margin-top:14px">Inspo pictures <span style="color:var(--cocoa-soft);font-size:.88rem">(optional, up to 3)</span>
-          <input type="file" id="photos" name="photos" accept="image/*" multiple style="display:block;width:100%;margin-top:6px;font:inherit;font-size:.95rem;background:var(--porcelain);border:1px dashed var(--champagne);border-radius:12px;padding:12px 14px">
+      </fieldset>
+
+      <fieldset>
+        <legend>Inspo pics</legend>
+        <p class="hint">Upload screenshots, photos, or any files that show the look you want (PNG, JPG, HEIC, PDF…). Up to 5 files, 10&nbsp;MB total.</p>
+        <label class="upload">
+          <input type="file" name="inspo" multiple>
+          <span><b>Choose files</b> or drop them here</span>
         </label>
-        <p class="hint" id="photo-list" style="margin-top:0"></p>
+        <ul id="inspo-list" class="file-list" aria-live="polite"></ul>
       </fieldset>
 
       <fieldset>
@@ -138,15 +144,21 @@
       <fieldset>
         <legend>About you</legend>
         <label class="field">Name<input type="text" name="name" autocomplete="name" required></label>
+        <label class="field">Email <small>(your calendar invite goes here)</small><input type="email" name="email" autocomplete="email" required></label>
         <div class="row2">
-          <label class="field">Preferred date<input type="date" name="date"></label>
+          <label class="field">Phone <small>(optional)</small><input type="tel" name="phone" autocomplete="tel"></label>
+          <label class="field">Instagram <small>(optional)</small><input type="text" name="instagram" placeholder="@yourhandle"></label>
+        </div>
+        <div class="row2">
+          <label class="field">Preferred date<input type="date" name="date" required></label>
           <label class="field">Time of day
-            <select name="time"><option value="">No preference</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
+            <select name="time" required><option value="">Choose one</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
           </label>
         </div>
       </fieldset>
 
       <div class="estimate"><span>Estimated total</span><b id="estimate">Pick a length</b></div>
+      <label class="check"><input type="checkbox" name="policies"> I've read the <a href="#policies">policies</a> and understand the $5 non-refundable deposit.</label>
       <button class="btn" type="submit">Book your appointment</button>
       <p class="form-note">Requests aren't confirmed until Reem replies and your $5 deposit is in.</p>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -171,9 +183,9 @@
 <footer>
   <div class="wordmark">GelXReem</div>
   <p>Gel X &amp; gel nails by Reem · Virginia Tech / Blacksburg, VA</p>
-  <p>Book by DM on Instagram <a href="https://instagram.com/gelxreem" target="_blank" rel="noopener">@gelxreem</a></p>
+  <p><a href="index.html#book">Book online</a> · Follow <a href="https://instagram.com/gelxreem" target="_blank" rel="noopener">@gelxreem</a> on Instagram</p>
   <p>© <span data-year></span> GelXReem</p>
 </footer>
 <script src="script.js"></script>
-<script src="email-booking.js"></script>
+<script src="booking.js"></script>
 </body></html>
