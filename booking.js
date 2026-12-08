@@ -156,6 +156,48 @@ const MAX_TOTAL_MB = 10;                       // total upload size (email attac
     return "https://outlook.live.com/calendar/0/deeplink/compose?" + p.toString();
   }
 
+  // Posts a FormData (text fields + files) to FormSubmit through a hidden form
+  // and frame. Resolves when FormSubmit's reply page loads in the frame.
+  const FRAME_NAME = "gelxreem-booking-frame";
+  function postToFormSubmit(data) {
+    return new Promise((resolve, reject) => {
+      let frame = document.querySelector('iframe[name="' + FRAME_NAME + '"]');
+      if (!frame) {
+        frame = document.createElement("iframe");
+        frame.name = FRAME_NAME;
+        frame.title = "Booking email";
+        frame.setAttribute("aria-hidden", "true");
+        frame.style.display = "none";
+        document.body.appendChild(frame);
+      }
+      const post = document.createElement("form");
+      post.method = "POST";
+      post.action = "https://formsubmit.co/" + encodeURIComponent(BOOKING_EMAIL);
+      post.enctype = "multipart/form-data";
+      post.target = FRAME_NAME;
+      post.style.display = "none";
+      for (const [key, value] of data.entries()) {
+        const input = document.createElement("input");
+        input.name = key;
+        if (value instanceof File) {
+          input.type = "file";
+          const dt = new DataTransfer();
+          dt.items.add(value);
+          input.files = dt.files;
+        } else {
+          input.type = "hidden";
+          input.value = value;
+        }
+        post.appendChild(input);
+      }
+      const timer = setTimeout(() => { cleanup(); reject(new Error("timed out")); }, 60000);
+      function cleanup() { clearTimeout(timer); frame.onload = null; post.remove(); }
+      frame.onload = () => { cleanup(); resolve(); };
+      document.body.appendChild(post);
+      post.submit();
+    });
+  }
+
   function showToast(html, isErr) {
     toast.className = "toast show" + (isErr ? " err" : "");
     toast.innerHTML = html;
@@ -242,14 +284,13 @@ const MAX_TOTAL_MB = 10;                       // total upload size (email attac
     submitBtn.textContent = files.length ? "Sending your request and pics…" : "Sending your request…";
     showToast("Sending…");
 
+    // FormSubmit only accepts file attachments from a normal form post (not
+    // fetch/AJAX), so the request is posted from a hidden form into a hidden
+    // frame. The client's page never changes.
     let sent = false;
     try {
-      const res = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(BOOKING_EMAIL), {
-        method: "POST", headers: { "Accept": "application/json" }, body: data
-      });
-      const body = await res.json().catch(() => ({}));
-      sent = res.ok && String(body.success) !== "false";
-      if (!sent) console.error("Booking email:", body);
+      await postToFormSubmit(data);
+      sent = true;
     } catch (err) {
       console.error("Booking email failed:", err);
     }
