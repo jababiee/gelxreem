@@ -17,49 +17,61 @@ const NOTIFY_EMAIL = "gelxreem@gmail.com";     // who gets the booking email
 const INSPO_FOLDER_NAME = "GelXReem Inspo";    // Drive folder for inspo files
 const LOCATION = "Blacksburg, VA";
 const INVITE_CLIENT = true;                    // send the client a Google Calendar invite
+const ACTION_PAGE = "https://jababiee.github.io/gelxreem/booking-action.html";   // Confirm/Decline page on the website
 const PENDING_COLOR = CalendarApp.EventColor.YELLOW;
 const CONFIRMED_COLOR = CalendarApp.EventColor.GREEN;
 
 /** Visiting the web app URL in a browser shows this, so you can tell it's live. */
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.action === "confirm" || p.action === "decline") return answerBooking(p);
+  if (p.action === "confirm" || p.action === "decline") {
+    const r = answerBooking(p);
+    // The website's confirm page asks for JSON. Fetching in the background sends
+    // no Google sign-in, so it works even when several Google accounts are signed in.
+    if (p.format === "json") return reply(r);
+    return page(r.heading, r.body + (r.ask
+      ? "<br><br><a href='" + actionUrl(p.action, String(p.id)) + "' target='_top' style='" + BTN + (p.action === "confirm" ? GREEN : RED) + "'>Open the confirm page</a>"
+      : ""));
+  }
   return ContentService.createTextOutput("GelXReem booking backend is running.");
 }
 
 // ===== Confirm / Decline buttons in Reem's booking email =====
-// Each button opens a page that asks "Confirm this booking?" first, so a link
-// scanner opening the email can't confirm or decline anything by itself.
+// The buttons open booking-action.html on the website, which shows
+// "Confirm this booking?" first (so a link scanner opening the email can't
+// confirm or decline anything) and then calls back here with go=1.
 // Links are signed, so nobody can guess a working link for someone else's event.
+// Returns {ok, heading, body (HTML), ask (true = waiting for "Yes"), action}.
 
 function answerBooking(p) {
   const id = String(p.id || "");
-  if (!id || sign(p.action + "|" + id) !== p.sig) return page("This link isn't valid.", "");
+  const action = p.action;
+  const out = (heading, body, extra) => Object.assign({ ok: true, heading: heading, body: body, ask: false, action: action }, extra || {});
+  if (!id || sign(action + "|" + id) !== p.sig) return out("This link isn't valid.", "", { ok: false });
   const event = CalendarApp.getEventById(id);
-  if (!event) return page("This booking is no longer on the calendar.", "It may have been declined or deleted already.");
+  if (!event) return out("This booking is no longer on the calendar.", "It may have been declined or deleted already.", { ok: false });
 
   const title = event.getTitle();
   const pending = title.indexOf("REQUEST: ") === 0;
   const name = event.getTag("clientName") || "the client";
   const when = Utilities.formatDate(event.getStartTime(), Session.getScriptTimeZone(), "EEEE, MMMM d 'at' h:mm a");
 
-  if (!pending) return page("This booking was already confirmed.", esc(name) + " · " + esc(when));
+  if (!pending) return out("This booking was already confirmed.", esc(name) + " · " + esc(when));
 
   // Step 1: ask first
   if (p.go !== "1") {
-    const yes = actionUrl(p.action, id) + "&go=1";
-    const verb = p.action === "confirm" ? "Confirm" : "Decline";
-    return page(verb + " this booking?",
+    const verb = action === "confirm" ? "Confirm" : "Decline";
+    return out(verb + " this booking?",
       esc(name) + " · " + esc(when) + "<br><br>" +
-      (p.action === "confirm"
+      (action === "confirm"
         ? "The event turns green, \"REQUEST:\" is removed from the title, and " + esc(name) + " gets a confirmation email."
-        : "The event is removed from your calendar and " + esc(name) + " gets an email saying this time doesn't work.") +
-      "<br><br><a href='" + yes + "' target='_top' style='" + BTN + (p.action === "confirm" ? GREEN : RED) + "'>Yes, " + verb.toLowerCase() + "</a>");
+        : "The event is removed from your calendar and " + esc(name) + " gets an email saying this time doesn't work."),
+      { ask: true });
   }
 
   // Step 2: do it
   const clientEmail = event.getTag("clientEmail");
-  if (p.action === "confirm") {
+  if (action === "confirm") {
     event.setTitle(title.replace(/^REQUEST: /, ""));
     event.setColor(CONFIRMED_COLOR);
     if (clientEmail) MailApp.sendEmail({
@@ -68,7 +80,7 @@ function answerBooking(p) {
       htmlBody: "<p>Hi " + esc(name) + ",</p><p>Reem confirmed your nail appointment on <b>" + esc(when) + "</b> in " + esc(LOCATION) +
         ". It's updated on your calendar.</p><p>Reply to this email with any questions. See you soon!</p><p>Reem · GelXReem</p>"
     });
-    return page("Booking confirmed.", esc(name) + " · " + esc(when) + (clientEmail ? "<br>A confirmation email was sent to " + esc(clientEmail) + "." : ""));
+    return out("Booking confirmed.", esc(name) + " · " + esc(when) + (clientEmail ? "<br>A confirmation email was sent to " + esc(clientEmail) + "." : ""));
   }
 
   event.deleteEvent();
@@ -78,7 +90,7 @@ function answerBooking(p) {
     htmlBody: "<p>Hi " + esc(name) + ",</p><p>Thanks for your request! Unfortunately Reem can't take the appointment on <b>" + esc(when) +
       "</b>. Please reply to this email or book another time on the website.</p><p>Reem · GelXReem</p>"
   });
-  return page("Booking declined.", esc(name) + " · " + esc(when) + (clientEmail ? "<br>" + esc(clientEmail) + " was emailed that this time doesn't work." : ""));
+  return out("Booking declined.", esc(name) + " · " + esc(when) + (clientEmail ? "<br>" + esc(clientEmail) + " was emailed that this time doesn't work." : ""));
 }
 
 const BTN = "display:inline-block;padding:10px 20px;border-radius:999px;color:#fff;text-decoration:none;font-family:sans-serif;font-weight:600;";
@@ -86,7 +98,7 @@ const GREEN = "background:#2f7a4a;";
 const RED = "background:#9b2d2d;";
 
 function actionUrl(action, id) {
-  return ScriptApp.getService().getUrl() + "?action=" + action + "&id=" + encodeURIComponent(id) +
+  return ACTION_PAGE + "?action=" + action + "&id=" + encodeURIComponent(id) +
     "&sig=" + encodeURIComponent(sign(action + "|" + id));
 }
 
