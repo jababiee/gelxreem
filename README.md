@@ -10,7 +10,7 @@ The purpose of this website is to help streamline appointment requests and impro
 - Appointment request functionality
 - Portfolio/gallery of nail designs
 - Business availability information
-- Online booking with calendar invites and inspo-pic uploads
+- Online booking that adds requests to Reem's Google Calendar, with inspo-pic uploads
 
 ## Technology Stack
 
@@ -33,15 +33,31 @@ The website is deployed using GitHub Pages.
 
 ## Booking Process
 
-The booking form (`booking.js`) collects the client's details, nail choices, preferred date/time, and inspo files (PNG, JPG, HEIC, PDF, etc.). On submit it:
+The booking form (`booking.js`) collects the client's details, nail choices, preferred date/time, and inspo files (PNG, JPG, HEIC, PDF, etc.). On submit it sends everything to the booking backend, a small Google Apps Script (`apps-script/Code.gs`) that runs free on Reem's Google account. The backend:
 
-1. Builds a calendar invite (`.ics`) with everything from the form (tentative until Reem confirms, with reminders 24 hours and 1 hour before).
-2. Emails Reem the request through [FormSubmit](https://formsubmit.co) with the `.ics` invite and the inspo files attached, plus "Add to Google Calendar" and "Add to Outlook" links. The client is CC'd, so they get the same email and invite.
-3. Shows the client "Add to Google Calendar" and "Download invite" buttons.
+1. Puts the booking on Reem's Google Calendar in yellow (pending), titled "REQUEST: …", with every form answer, links to the inspo files, and reminders 24 hours and 1 hour before.
+2. Sends the client a Google Calendar invite for that time.
+3. Saves the inspo files to Reem's Google Drive in a "GelXReem Inspo" folder.
+4. Emails `gelxreem@gmail.com` the request with the inspo files attached. Replying to that email goes to the client.
 
-**One-time setup:** the first time the form is submitted, FormSubmit sends `gelxreem@gmail.com` an "Activate Form" email. Click the link once and every request after that is delivered.
+The client also sees "Add to Google Calendar" and "Download invite" buttons after submitting. If the backend URL isn't set yet, the form falls back to emailing through [FormSubmit](https://formsubmit.co).
 
-Settings Reem can change (email, appointment length, start time for Morning/Afternoon/Evening, upload limits) are at the top of `booking.js`.
+When Reem confirms a booking: open the event, remove "REQUEST:" from the title, and change the color.
+
+Settings Reem can change (appointment length, start time for Morning/Afternoon/Evening, upload limits) are at the top of `booking.js`; backend settings (notify email, Drive folder, whether to invite the client) are at the top of `apps-script/Code.gs`.
+
+### Booking backend setup (one time, about 5 minutes)
+
+Do this signed in to **gelxreem@gmail.com**, since bookings go to the calendar, Drive, and Gmail of whoever sets it up.
+
+1. Go to [script.google.com](https://script.google.com) → **New project**. Name it "GelXReem Booking".
+2. Delete everything in `Code.gs`, then paste in the contents of [`apps-script/Code.gs`](apps-script/Code.gs). Save.
+3. Click the gear (**Project Settings**) → set **Time zone** to `(GMT-05:00) Eastern Time - New York`.
+4. Back in the editor, pick **testBooking** in the function dropdown and click **Run**. Google asks for permission: **Review permissions** → choose gelxreem@gmail.com → **Advanced** → **Go to GelXReem Booking (unsafe)** → **Allow**. (The "unsafe" warning appears because the script is your own and hasn't been reviewed by Google.) Check that a yellow "REQUEST: …TEST client…" event appeared on the calendar 3 days from now and a test email arrived. Delete the test event.
+5. Click **Deploy** → **New deployment** → gear icon → **Web app**. Set **Execute as: Me** and **Who has access: Anyone**. Click **Deploy** and copy the **Web app URL** (ends in `/exec`).
+6. In this repo, open `booking.js` and paste the URL between the quotes on the `const BOOKING_ENDPOINT = "";` line. Commit. The site updates in a few minutes.
+
+If you change `Code.gs` later, use **Deploy → Manage deployments → Edit → Version: New version → Deploy** so the URL stays the same.
 
 ## Capstone Project
 
